@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoek de geheime knop!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #fdf6ec;
+    min-height: 100vh;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+  }
+
+  .stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #f9c84a;
+    border-radius: 50%;
+    opacity: 0.3;
+    animation: twinkle 3s infinite alternate;
+  }
+
+  @keyframes twinkle {
+    from { opacity: 0.1; transform: scale(0.8); }
+    to { opacity: 0.5; transform: scale(1.2); }
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .title-box {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: floatIn 0.8s ease-out;
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 3rem;
+    font-weight: 800;
+    color: #e05a1c;
+    text-shadow: 3px 3px 0px #f9c84a;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    color: #888;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  .hint-counter {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    background: #fff;
+    border: 2px solid #f9c84a;
+    border-radius: 40px;
+    padding: 8px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #e05a1c;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 10;
+  }
+
+  .hint-btn {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border: 2px dashed #ccc;
+    border-radius: 40px;
+    padding: 10px 28px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #aaa;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .hint-btn:hover {
+    border-color: #f9c84a;
+    color: #e05a1c;
+  }
+
+  .hint-msg {
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbe6;
+    border: 2px solid #f9c84a;
+    border-radius: 12px;
+    padding: 10px 22px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #b07d00;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+  }
+
+  .hint-msg.show { opacity: 1; }
+
+  .hidden-btn {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 5;
+    border-radius: 50%;
+    outline: none;
+    transition: background 0.2s;
+  }
+
+  .hidden-btn:hover {
+    background: rgba(249,200,74,0.08);
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 24px;
+    padding: 48px 52px;
+    max-width: 520px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    position: relative;
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    border: 3px solid #f9c84a;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-emoji {
+    font-size: 3rem;
+    margin-bottom: 12px;
+  }
+
+  .modal-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #e05a1c;
+    margin-bottom: 20px;
+  }
+
+  .sum-box {
+    background: #fdf6ec;
+    border-radius: 16px;
+    padding: 24px 32px;
+    margin: 20px 0;
+    border: 2px solid #f9c84a;
+  }
+
+  .sum-text {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #2d2d2d;
+    letter-spacing: 2px;
+  }
+
+  .answer-badge {
+    display: inline-block;
+    background: #e05a1c;
+    color: #fff;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.4rem;
+    font-weight: 800;
+    border-radius: 50px;
+    padding: 8px 32px;
+    margin-top: 16px;
+    box-shadow: 0 4px 0 #b03e10;
+  }
+
+  .modal-close {
+    margin-top: 28px;
+    background: #f9c84a;
+    color: #7a5200;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 40px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 0 #c9a000;
+  }
+
+  .modal-close:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #c9a000;
+  }
+
+  .modal-close:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #c9a000;
+  }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    z-index: 200;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .cloud {
+    position: fixed;
+    opacity: 0.12;
+    font-size: 5rem;
+    pointer-events: none;
+    animation: drift linear infinite;
+  }
+
+  @keyframes drift {
+    from { transform: translateX(-150px); }
+    to { transform: translateX(110vw); }
+  }
+
+  .wiggle {
+    display: inline-block;
+    animation: wiggle 0.6s ease;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
+
+  .score-section {
+    position: fixed;
+    top: 20px;
+    left: 24px;
+    display: flex;
+    gap: 6px;
+    z-index: 10;
+  }
+
+  .star-icon {
+    font-size: 1.4rem;
+    transition: transform 0.3s;
+  }
+
+  .star-icon.earned {
+    animation: starPop 0.4s ease;
+  }
+
+  @keyframes starPop {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  .tries-used { opacity: 0.25; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="score-section" id="scoreSection"></div>
+<div class="hint-counter" id="hintCounter">🔍 Klikken: 0</div>
+
+<div class="page">
+  <div class="title-box">
+    <h1>🔍 Zoek de<br>geheime knop!</h1>
+    <p class="subtitle">Klik overal op het scherm...</p>
+  </div>
+</div>
+
+<button class="hidden-btn" id="hiddenBtn" aria-label="Geheime knop"></button>
+
+<div class="hint-msg" id="hintMsg"></div>
+<button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Hint</button>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">🎉</div>
+    <div class="modal-title" id="modalTitle">Je hebt hem gevonden!</div>
+    <div class="sum-box">
+      <div class="sum-text" id="sumText">2 + 4 = ?</div>
+      <div style="font-size:1rem; color:#888; margin-top:8px; font-weight:600;">Het antwoord is altijd...</div>
+      <div class="answer-badge">6 ✓</div>
+    </div>
+    <div style="font-size:0.95rem; color:#888; font-weight:600;" id="modalSub">Goed gedaan! Zoek de knop opnieuw!</div>
+    <button class="modal-close" onclick="closeModal()">Opnieuw zoeken! 🚀</button>
+  </div>
+</div>
+
+<script>
+const sums = [
+  { text: "2 + 4", steps: "2 + 4 = 6" },
+  { text: "10 − 4", steps: "10 − 4 = 6" },
+  { text: "3 × 2", steps: "3 × 2 = 6" },
+  { text: "18 ÷ 3", steps: "18 ÷ 3 = 6" },
+  { text: "1 + 2 + 3", steps: "1 + 2 + 3 = 6" },
+  { text: "12 − 6", steps: "12 − 6 = 6" },
+  { text: "4 + 2", steps: "4 + 2 = 6" },
+  { text: "30 ÷ 5", steps: "30 ÷ 5 = 6" },
+  { text: "7 − 1", steps: "7 − 1 = 6" },
+  { text: "2 × 3", steps: "2 × 3 = 6" },
+  { text: "24 ÷ 4", steps: "24 ÷ 4 = 6" },
+  { text: "5 + 1", steps: "5 + 1 = 6" },
+  { text: "9 − 3", steps: "9 − 3 = 6" },
+  { text: "15 − 9", steps: "15 − 9 = 6" },
+  { text: "½ van 12", steps: "½ van 12 = 6" },
+  { text: "⅓ van 18", steps: "⅓ van 18 = 6" },
+  { text: "2² + 2", steps: "2² + 2 = 4 + 2 = 6" },
+  { text: "60 ÷ 10", steps: "60 ÷ 10 = 6" },
+  { text: "8 − 2", steps: "8 − 2 = 6" },
+  { text: "3 + 3", steps: "3 + 3 = 6" },
+];
+
+const emojis = ["🎉","🌟","🔥","🎊","⭐","🏆","🎯","🚀","💥","✨"];
+const hints = [
+  "Zoek in de hoeken van het scherm...",
+  "Probeer ergens bovenaan...",
+  "Kijk eens in het midden...",
+  "Probeer ergens onderaan...",
+  "Hij verstopt zich aan de rechterkant...",
+  "Hij is nu aan de linkerkant...",
+];
+
+let clicks = 0;
+let found = 0;
+let usedSums = [];
+let hintTimeout;
+
+function placeButton() {
+  const btn = document.getElementById('hiddenBtn');
+  const margin = 80;
+  const x = margin + Math.random() * (window.innerWidth - margin * 2);
+  const y = margin + Math.random() * (window.innerHeight - margin * 2);
+  btn.style.left = (x - 30) + 'px';
+  btn.style.top = (y - 30) + 'px';
+}
+
+function makeStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    s.style.animationDuration = (2 + Math.random() * 3) + 's';
+    s.style.width = s.style.height = (4 + Math.random() * 6) + 'px';
+    container.appendChild(s);
+  }
+}
+
+function confetti() {
+  const colors = ['#f9c84a','#e05a1c','#4ade80','#60a5fa','#f472b6','#a78bfa'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.left = (Math.random() * 100) + 'vw';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+      p.style.animationDelay = (Math.random() * 0.5) + 's';
+      p.style.width = p.style.height = (8 + Math.random() * 12) + 'px';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 3500);
+    }, i * 30);
+  }
+}
+
+function getSum() {
+  if (usedSums.length >= sums.length) usedSums = [];
+  const available = sums.filter((_, i) => !usedSums.includes(i));
+  const idx = sums.indexOf(available[Math.floor(Math.random() * available.length)]);
+  usedSums.push(idx);
+  return sums[idx];
+}
+
+function updateScore() {
+  const section = document.getElementById('scoreSection');
+  section.innerHTML = '';
+  const max = Math.min(found, 10);
+  for (let i = 0; i < max; i++) {
+    const s = document.createElement('span');
+    s.className = 'star-icon earned';
+    s.textContent = '⭐';
+    s.style.animationDelay = i * 0.05 + 's';
+    section.appendChild(s);
+  }
+}
+
+document.getElementById('hiddenBtn').addEventListener('click', function(e) {
+  e.stopPropagation();
+  found++;
+  clicks++;
+  document.getElementById('hintCounter').textContent = '🔍 Klikken: ' + clicks;
+
+  const sum = getSum();
+  document.getElementById('sumText').textContent = sum.steps;
+  document.getElementById('modalEmoji').textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+  const titles = [
+    'Gevonden! 🎉',
+    'Super goed! ⭐',
+    'Wauw! Je hebt hem! 🔥',
+    'Bravo! Goed gezien! 🏆',
+    'Geweldig! 🚀',
+  ];
+  document.getElementById('modalTitle').textContent = titles[Math.floor(Math.random() * titles.length)];
+
+  const subs = [
+    'Slim gedaan! Nu weer zoeken!',
+    'Je hebt al ' + found + ' keer gevonden!',
+    'Kun jij hem nóg een keer vinden?',
+    'Top! Kijk of je hem opnieuw kunt vinden!',
+  ];
+  document.getElementById('modalSub').textContent = subs[Math.floor(Math.random() * subs.length)];
+
+  document.getElementById('modal').classList.add('show');
+  confetti();
+  updateScore();
+});
+
+document.addEventListener('click', function() {
+  clicks++;
+  document.getElementById('hintCounter').textContent = '🔍 Klikken: ' + clicks;
+});
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  placeButton();
+}
+
+function showHint() {
+  const msg = document.getElementById('hintMsg');
+  msg.textContent = hints[Math.floor(Math.random() * hints.length)];
+  msg.classList.add('show');
+  clearTimeout(hintTimeout);
+  hintTimeout = setTimeout(() => msg.classList.remove('show'), 3000);
+}
+
+makeStars();
+placeButton();
+updateScore();
+</script>
+</body>
+</html>
